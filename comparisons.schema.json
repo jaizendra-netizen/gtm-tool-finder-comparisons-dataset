@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GTM tool comparison entry",
+  "type": "object",
+  "required": ["id", "name", "form", "tool_a", "tool_b", "url", "description"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Stable slug, unique in the file." },
+    "name": { "type": "string", "minLength": 1, "description": "Display name, for example 'Apollo vs Clay'." },
+    "form": { "enum": ["pair", "roundup"], "description": "pair = '<A> vs <B>'; roundup = several tools compared on one page." },
+    "tool_a": { "type": "string", "description": "First tool of a pair; empty for a roundup." },
+    "tool_b": { "type": "string", "description": "Second tool of a pair; empty for a roundup." },
+    "url": { "type": "string", "pattern": "^https://www\\.onegtmlab\\.dev/tool-directory/compare/[a-z0-9-]+$" },
+    "description": { "type": "string", "minLength": 1, "description": "Short description from the directory page." }
+  }
+}
