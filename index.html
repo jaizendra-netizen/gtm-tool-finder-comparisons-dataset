@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gtm-tool-finder-comparisons-dataset | OneGTMLab</title>
+<meta name="description" content="Open CSV/JSON dataset of 99 GTM tool comparisons from the OneGTMLab tool directory">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">gtm-tool-finder-comparisons-dataset</h1>
+<p dir="auto">An open dataset of every head-to-head comparison in the <a href="https://www.onegtmlab.dev/tool-directory">OneGTMLab GTM tool directory</a>:<br>
+99 entries, each with its page URL and the short description of what the page compares (entry price, cost per email, rate limits, MCP,<br>
+data terms and so on). 97 are pairwise (<code class="notranslate">Apollo vs Clay</code>), 2 are roundups of several tools. It is exported from the free, read-only<br>
+<a href="https://gtm-tool-finder-api.jaizendra.workers.dev">GTM Tool Finder API</a> (<code class="notranslate">/tools?kind=comparison</code>) and refreshed weekly by a GitHub Action.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">comparisons.csv</code> / <code class="notranslate">comparisons.json</code></td>
+<td>the 99 entries, same content in both</td>
+</tr>
+<tr>
+<td><code class="notranslate">tool_comparison_counts.csv</code></td>
+<td>how many pairwise comparisons each of the 60 tools appears in</td>
+</tr>
+<tr>
+<td><code class="notranslate">comparisons.schema.json</code></td>
+<td>JSON Schema for one entry</td>
+</tr>
+<tr>
+<td><code class="notranslate">scripts/export.py</code></td>
+<td>rebuilds the files from the API (standard library only)</td>
+</tr>
+<tr>
+<td><code class="notranslate">scripts/validate.py</code></td>
+<td>checks the CSV and JSON against the schema rules and against each other</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Columns</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">id</code></td>
+<td>stable slug, unique in the file</td>
+</tr>
+<tr>
+<td><code class="notranslate">name</code></td>
+<td>display name, for example <code class="notranslate">Apollo vs Clay</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">form</code></td>
+<td><code class="notranslate">pair</code> or <code class="notranslate">roundup</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">tool_a</code>, <code class="notranslate">tool_b</code></td>
+<td>the two tools of a pair (split from <code class="notranslate">name</code> on <code class="notranslate">vs</code>); empty for a roundup</td>
+</tr>
+<tr>
+<td><code class="notranslate">url</code></td>
+<td>the comparison page on onegtmlab.dev</td>
+</tr>
+<tr>
+<td><code class="notranslate">description</code></td>
+<td>short description from the directory</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Use</h2>
+<div class="highlight highlight-source-python" dir="auto"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-s1">csv</span>
+<span class="pl-s1">rows</span> <span class="pl-c1">=</span> <span class="pl-en">list</span>(<span class="pl-s1">csv</span>.<span class="pl-c1">DictReader</span>(<span class="pl-en">open</span>(<span class="pl-s">"comparisons.csv"</span>, <span class="pl-s1">encoding</span><span class="pl-c1">=</span><span class="pl-s">"utf-8"</span>)))
+<span class="pl-s1">apollo</span> <span class="pl-c1">=</span> [<span class="pl-s1">r</span>[<span class="pl-s">"name"</span>] <span class="pl-k">for</span> <span class="pl-s1">r</span> <span class="pl-c1">in</span> <span class="pl-s1">rows</span> <span class="pl-k">if</span> <span class="pl-s">"Apollo"</span> <span class="pl-c1">in</span> (<span class="pl-s1">r</span>[<span class="pl-s">"tool_a"</span>], <span class="pl-s1">r</span>[<span class="pl-s">"tool_b"</span>])]</pre></div>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">jq -r <span class="pl-s"><span class="pl-pds">'</span>.[] | select(.tool_a=="Clay" or .tool_b=="Clay") | .url<span class="pl-pds">'</span></span> comparisons.json</pre></div>
+<h2 dir="auto">Refresh and test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python3 scripts/export.py      <span class="pl-c"><span class="pl-c">#</span> pulls the live API, rewrites the files</span>
+python3 scripts/validate.py    <span class="pl-c"><span class="pl-c">#</span> ok: 99 entries</span>
+python3 tests/test_dataset.py  <span class="pl-c"><span class="pl-c">#</span> also checks the committed row count matches the live API</span></pre></div>
+<p dir="auto">Built by <a href="https://www.onegtmlab.dev">OneGTMLab</a>, a GTM engineering agency. MIT licensed.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/gtm-tool-finder-comparisons-dataset">github.com/jaizendra-netizen/gtm-tool-finder-comparisons-dataset</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>

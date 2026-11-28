@@ -1,0 +1,10 @@
+{
+  "name": "gtm-tool-finder-comparisons-dataset",
+  "description": "Open CSV/JSON dataset of 99 GTM tool comparisons from the OneGTMLab tool directory",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
